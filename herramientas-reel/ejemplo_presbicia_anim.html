@@ -1,0 +1,164 @@
+<html><head><style>body{margin:0;background:#1F4E9E}svg{display:block}text{font-family:Inter,'DejaVu Sans',sans-serif}</style></head>
+<body><svg id="s" width="1080" height="1920" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"></svg>
+<script>
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
+const out=x=>1-Math.pow(1-x,3);
+const back=x=>{const c1=1.70158,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)};
+const seg=(t,a,b)=>clamp((t-a)/(b-a));
+const lerp=(a,b,m)=>a+(b-a)*m;
+const BLUE='#1F4E9E',Y='#FFD23F',SKIN='#F2C29B';
+function mix(c1,c2,m){const p=c=>[1,3,5].map(i=>parseInt(c.substr(i,2),16));const a=p(c1),b=p(c2);return '#'+a.map((v,i)=>Math.round(lerp(v,b[i],m)).toString(16).padStart(2,'0')).join('')}
+function txt(x,y,lines,size,fill,o={}){const w=o.w||800,anc=o.anchor||'start',op=o.op===undefined?1:o.op,lh=o.lh||1.18;
+ if(!Array.isArray(lines))lines=[lines];
+ return `<text x="${x}" y="${y}" font-size="${size}" font-weight="${w}" fill="${fill}" text-anchor="${anc}" opacity="${op}">`+lines.map((l,i)=>`<tspan x="${x}" dy="${i?size*lh:0}">${l}</tspan>`).join('')+`</text>`}
+function ticket(x,y,blur,rot){const f=blur>0.05?`filter="url(#tb)"`:'';
+ return `<defs><filter id="tb" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="${blur}"/></filter></defs><g transform="translate(${x},${y}) rotate(${rot||0})" ${f}><rect x="-105" y="-130" width="210" height="125" rx="10" fill="#fff"/><rect x="-105" y="-130" width="210" height="34" rx="10" fill="#C8102E"/><rect x="-105" y="-110" width="210" height="14" fill="#C8102E"/>`+
+ `<text x="0" y="-104" font-size="22" font-weight="800" fill="#fff" text-anchor="middle">DÉCIMO</text><text x="0" y="-62" font-size="34" font-weight="800" fill="#1b2a49" text-anchor="middle">NAVIDAD</text><text x="0" y="-28" font-size="22" font-weight="700" fill="#1b2a49" text-anchor="middle">22 · DIC</text></g>`}
+const DEFS=`<defs>
+<linearGradient id="gSkin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f8d9bf"/><stop offset="1" stop-color="#e2ad88"/></linearGradient>
+<linearGradient id="gHair" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6a4328"/><stop offset="1" stop-color="#34200f"/></linearGradient>
+<linearGradient id="gSweat" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd84d"/><stop offset="1" stop-color="#e0a416"/></linearGradient>
+<radialGradient id="gCheek"><stop offset="0" stop-color="#ee8f86" stop-opacity=".55"/><stop offset="1" stop-color="#ee8f86" stop-opacity="0"/></radialGradient>
+</defs>`;
+function hand(x,y,fx,fy){const L=Math.hypot(fx,fy)||1,ux=fx/L,uy=fy/L,px=-uy,py=ux;let h='';
+ h+=`<ellipse cx="${x}" cy="${y}" rx="24" ry="28" fill="url(#gSkin)" transform="rotate(${Math.atan2(uy,ux)*180/Math.PI} ${x} ${y})"/>`;
+ [-12,-4,4,12].forEach((k,i)=>{const len=26+(i==1||i==2?7:0);h+=`<line x1="${x+px*k+ux*12}" y1="${y+py*k+uy*12}" x2="${x+px*k+ux*(12+len)}" y2="${y+py*k+uy*(12+len)}" stroke="#ecbf9d" stroke-width="10" stroke-linecap="round"/>`});
+ h+=`<line x1="${x-px*18-ux*4}" y1="${y-py*18-uy*4}" x2="${x-px*27+ux*16}" y2="${y-py*27+uy*16}" stroke="#ecbf9d" stroke-width="12" stroke-linecap="round"/>`;
+ return h}
+function person(cx,cy,o){o=o||{};
+ const t=window.__t||0;const C=window.CFG||{};
+ const g=o.grey||0; const hA=mix('#6a4328','#e4e6ea',g),hB=mix('#34200f','#b9bec8',g);
+ const hx=o.hx===undefined?cx-150:o.hx, hy=o.hy===undefined?cy+330:o.hy;
+ const rx=o.rx===undefined?cx+150:o.rx, ry=o.ry===undefined?cy+330:o.ry;
+ let s='';
+ const hairFill=g>0.02?`url(#gHair)`:`url(#gHair)`;
+ // pelo trasero (largo)
+ {const bo=o.head?96:196;s+=`<path d="M${cx-90},${cy-20} C${cx-122},${cy+30} ${cx-118},${cy+bo*0.7} ${cx-100},${cy+bo} L${cx+100},${cy+bo} C${cx+118},${cy+bo*0.7} ${cx+122},${cy+30} ${cx+90},${cy-20} Z" fill="${hB}"/>`;}
+ if(!o.head){
+  const arm=(sx,sy,ex,ey)=>`<line x1="${sx}" y1="${sy}" x2="${ex}" y2="${ey}" stroke="#b9861a" stroke-width="58" stroke-linecap="round"/><line x1="${sx}" y1="${sy}" x2="${ex}" y2="${ey}" stroke="url(#gSweat)" stroke-width="52" stroke-linecap="round"/>`;
+  s+=arm(cx-112,cy+182,hx,hy)+hand(hx,hy,hx-(cx-112),hy-(cy+182));
+  s+=`<path d="M${cx-138},${cy+196} Q${cx-140},${cy+120} ${cx-76},${cy+108} L${cx+76},${cy+108} Q${cx+140},${cy+120} ${cx+138},${cy+196} L${cx+128},${cy+450} L${cx-128},${cy+450} Z" fill="url(#gSweat)" stroke="#b9861a" stroke-width="3"/>`;
+  s+=`<path d="M${cx-52},${cy+104} Q${cx},${cy+182} ${cx+52},${cy+104} Z" fill="#e6b08b"/><path d="M${cx-54},${cy+104} Q${cx},${cy+186} ${cx+54},${cy+104}" fill="none" stroke="#d6930f" stroke-width="9" stroke-linecap="round"/>`;
+  s+=`<path d="M${cx-34},${cy+114} Q${cx},${cy+156} ${cx+34},${cy+114}" fill="none" stroke="#fff" stroke-width="3" opacity=".8"/><circle cx="${cx}" cy="${cy+152}" r="6" fill="#fff" stroke="${BLUE}" stroke-width="3"/>`;
+  s+=`<g stroke="#d6930f" stroke-width="3" opacity=".5"><line x1="${cx-100}" y1="${cy+260}" x2="${cx-100}" y2="${cy+440}"/><line x1="${cx+100}" y1="${cy+260}" x2="${cx+100}" y2="${cy+440}"/></g>`;
+  s+=arm(cx+112,cy+182,rx,ry)+hand(rx,ry,rx-(cx+112),ry-(cy+182));
+  s+=`<path d="M${cx-28},${cy+60} L${cx+28},${cy+60} L${cx+32},${cy+112} Q${cx},${cy+124} ${cx-32},${cy+112} Z" fill="#e6b08b"/>`;}
+ // base del cuero cabelludo
+ s+=`<ellipse cx="${cx}" cy="${cy-24}" rx="88" ry="92" fill="${hB}"/>`;
+ // cara
+ s+=`<ellipse cx="${cx-78}" cy="${cy+14}" rx="12" ry="21" fill="#ebbb99"/><ellipse cx="${cx+78}" cy="${cy+14}" rx="12" ry="21" fill="#ebbb99"/>`;
+ s+=`<path d="M${cx-76},${cy-14} C${cx-78},${cy-96} ${cx+78},${cy-96} ${cx+76},${cy-14} C${cx+78},${cy+56} ${cx+42},${cy+98} ${cx},${cy+104} C${cx-42},${cy+98} ${cx-78},${cy+56} ${cx-76},${cy-14} Z" fill="url(#gSkin)"/>`;
+ if(g>0.02)s+=`<path d="M${cx-76},${cy-14} C${cx-78},${cy-96} ${cx+78},${cy-96} ${cx+76},${cy-14} C${cx+78},${cy+56} ${cx+42},${cy+98} ${cx},${cy+104} C${cx-42},${cy+98} ${cx-78},${cy+56} ${cx-76},${cy-14} Z" fill="#b8a99a" opacity="${g*0.22}"/>`;
+ s+=`<ellipse cx="${cx-48}" cy="${cy+42}" rx="28" ry="18" fill="url(#gCheek)" opacity="${1-g*0.5}"/><ellipse cx="${cx+48}" cy="${cy+42}" rx="28" ry="18" fill="url(#gCheek)" opacity="${1-g*0.5}"/>`;
+ // flequillo / raya al lado
+ s+=`<path d="M${cx-84},${cy-6} C${cx-100},${cy-112} ${cx-10},${cy-132} ${cx+36},${cy-122} C${cx+98},${cy-108} ${cx+96},${cy-40} ${cx+84},${cy-6} C${cx+74},${cy-52} ${cx+40},${cy-86} ${cx-4},${cy-92} C${cx-34},${cy-70} ${cx-66},${cy-44} ${cx-84},${cy-6} Z" fill="url(#gHair)"/>`;
+ s+=`<path d="M${cx-4},${cy-92} C${cx+10},${cy-112} ${cx+34},${cy-120} ${cx+60},${cy-116}" fill="none" stroke="${hA}" stroke-width="5" opacity=".6" stroke-linecap="round"/>`;
+ // el color del pelo envejece: superposición
+ if(g>0.02){s+=`<path d="M${cx-84},${cy-6} C${cx-100},${cy-112} ${cx-10},${cy-132} ${cx+36},${cy-122} C${cx+98},${cy-108} ${cx+96},${cy-40} ${cx+84},${cy-6} C${cx+74},${cy-52} ${cx+40},${cy-86} ${cx-4},${cy-92} C${cx-34},${cy-70} ${cx-66},${cy-44} ${cx-84},${cy-6} Z" fill="#e8eaee" opacity="${Math.min(1,g*1.25)}"/>`;}
+
+ // ojos
+ const sq=o.squint||0; const bl=(t%3.8<0.12)?0.08:1; const open=Math.max(.05,lerp(1,.4,sq)*bl);
+ [-1,1].forEach(d=>{const ex=cx+d*32,ey=cy+4;const h=16*open;
+  s+=`<path d="M${ex-23},${ey-24+sq*8} Q${ex},${ey-40+sq*10} ${ex+23},${ey-26+sq*5}" fill="none" stroke="${hB}" stroke-width="5" stroke-linecap="round"/>`;
+  s+=`<path d="M${ex-24},${ey} Q${ex},${ey-h*1.9} ${ex+24},${ey} Q${ex},${ey+h*1.2} ${ex-24},${ey} Z" fill="#fff"/>`;
+  if(open>.15)s+=`<ellipse cx="${ex+(o.gaze||0)}" cy="${ey}" rx="10.5" ry="${Math.min(10.5,h*1.05)}" fill="#3f7a5a"/><ellipse cx="${ex+(o.gaze||0)}" cy="${ey}" rx="5" ry="${Math.min(5,h*.6)}" fill="#10150f"/><circle cx="${ex+(o.gaze||0)+3}" cy="${ey-3}" r="2.6" fill="#fff"/>`;
+  s+=`<path d="M${ex-26},${ey+1} Q${ex},${ey-h*2} ${ex+26},${ey+1}" fill="none" stroke="#1d130c" stroke-width="5" stroke-linecap="round"/><path d="M${ex+(d>0?24:-24)},${ey} l${d>0?9:-9},-7" stroke="#1d130c" stroke-width="4" stroke-linecap="round"/>`;});
+ // nariz
+ s+=`<path d="M${cx+2},${cy+10} C${cx+8},${cy+30} ${cx+14},${cy+38} ${cx+8},${cy+44}" fill="none" stroke="#c98a66" stroke-width="4" stroke-linecap="round" opacity=".7"/><path d="M${cx-12},${cy+46} Q${cx},${cy+55} ${cx+14},${cy+46}" fill="none" stroke="#b97a58" stroke-width="4.5" stroke-linecap="round"/>`;
+ // boca
+ let m=o.mouth;
+ if(m===undefined){ if(C.mouth){m=C.mouth[Math.min(C.mouth.length-1,Math.floor(t*25))]} else if(C.talk!==false&&!o.head){m=(Math.sin(t*1.7)>0.9)?0:(0.4+0.6*Math.abs(Math.sin(t*16)))*(0.6+0.4*Math.abs(Math.sin(t*5.1)))}}
+ const sm=o.smile===undefined?0.4:o.smile; const my=cy+72;
+ if(m!==undefined&&m>0.1){s+=`<path d="M${cx-26},${my} Q${cx},${my-7} ${cx+26},${my} Q${cx},${my+8+m*32} ${cx-26},${my} Z" fill="#6e1f2b"/><ellipse cx="${cx}" cy="${my+7+m*12}" rx="11" ry="${2+m*5}" fill="#d9707a"/><path d="M${cx-27},${my} Q${cx-8},${my-10} ${cx},${my-6} Q${cx+8},${my-10} ${cx+27},${my}" fill="none" stroke="#c0505a" stroke-width="6" stroke-linecap="round"/><path d="M${cx-24},${my+4+m*28} Q${cx},${my+14+m*32} ${cx+24},${my+4+m*28}" fill="none" stroke="#d9707a" stroke-width="6" stroke-linecap="round"/>`}
+ else s+=`<path d="M${cx-28},${my-2} Q${cx-8},${my-10} ${cx},${my-6} Q${cx+8},${my-10} ${cx+28},${my-2} Q${cx},${my+12+sm*22} ${cx-28},${my-2} Z" fill="#cf5f69"/><path d="M${cx-26},${my-2} Q${cx},${my+(sm*20)} ${cx+26},${my-2}" fill="none" stroke="#a63f4a" stroke-width="3"/>`;
+ // arrugas (envejecimiento)
+ if(g>0.05){const w=Math.min(1,g*1.3);
+  s+=`<g fill="none" stroke="#a9795a" stroke-width="3.5" stroke-linecap="round" opacity="${w*0.85}"><path d="M${cx-46},${cy-58} Q${cx},${cy-68} ${cx+46},${cy-58}"/><path d="M${cx-40},${cy-48} Q${cx},${cy-56} ${cx+40},${cy-48}"/><path d="M${cx-54},${cy+2} l-16,-6 M${cx-54},${cy+10} l-17,2 M${cx-52},${cy+18} l-14,9 M${cx+54},${cy+2} l16,-6 M${cx+54},${cy+10} l17,2 M${cx+52},${cy+18} l14,9"/><path d="M${cx-30},${cy+28} Q${cx-34},${cy+36} ${cx-26},${cy+40} M${cx+30},${cy+28} Q${cx+34},${cy+36} ${cx+26},${cy+40}"/><path d="M${cx-24},${cy+44} Q${cx-40},${cy+62} ${cx-32},${cy+84} M${cx+24},${cy+44} Q${cx+40},${cy+62} ${cx+32},${cy+84}"/></g>`}
+ if(o.glasses!==undefined&&o.glasses!==null){const gy=o.glasses;
+  s+=`<g transform="translate(0,${gy})"><circle cx="${cx-32}" cy="${cy+4}" r="32" fill="rgba(200,225,255,.18)" stroke="#1b2a49" stroke-width="5"/><circle cx="${cx+32}" cy="${cy+4}" r="32" fill="rgba(200,225,255,.18)" stroke="#1b2a49" stroke-width="5"/><path d="M${cx-3},${cy+2} Q${cx},${cy-4} ${cx+3},${cy+2}" fill="none" stroke="#1b2a49" stroke-width="5"/><line x1="${cx-64}" y1="${cy+2}" x2="${cx-80}" y2="${cy+2}" stroke="#1b2a49" stroke-width="5"/><line x1="${cx+64}" y1="${cy+2}" x2="${cx+80}" y2="${cy+2}" stroke="#1b2a49" stroke-width="5"/></g>`;}
+ return s}
+function sceneAlpha(ts,d){return Math.min(seg(ts,0,.35),1-seg(ts,d-.3,d))}
+function title(ts,l1,l2){const a=out(seg(ts,.15,.7));return txt(90,330+(1-a)*30,l2?[l1,l2]:[l1],74,'#fff',{op:a})}
+function caption(ts,t0,lines,y){const a=out(seg(ts,t0,t0+.5));return `<g opacity="${a}"><rect x="70" y="${y-70}" width="850" height="${lines.length*66+60}" rx="30" fill="rgba(255,255,255,.14)"/>`+txt(110,y,lines,50,'#fff',{w:700,lh:1.25})+`</g>`}
+// ESCENA 1
+function sc1(ts){const cx=380,cy=880;const ext=ease(seg(ts,1.3,3.1));
+ const hx=cx+120+ext*330,hy=cy+80+ext*170; const b=9*(1-ext);
+ let s=title(ts,'¿Alejas el décimo','para leerlo?');
+ s+=person(cx,cy,{squint:1-ext,smile:0.1+ext*0.9,rx:hx,ry:hy});
+ s+=ticket(hx,hy-10,b,-4);
+ if(ext>0.9){const a=out(seg(ts,3.1,3.6));s+=`<g opacity="${a}"><circle cx="${cx+470}" cy="${cy-120}" r="60" fill="${Y}"/><text x="${cx+470}" y="${cy-95}" font-size="80" font-weight="800" fill="${BLUE}" text-anchor="middle">?</text></g>`}
+ s+=caption(ts,3.4,['Tranquila:','no eres la única'],1420);
+ return s}
+// ESCENA 2
+function sc2(ts){const m=ease(seg(ts,3.3,4.5));
+ const ex=600,ey=900,R=250,lensx=470,rxl=lerp(52,22,m),fx=lerp(850,1010,m);
+ let s=title(ts,'¿Qué pasa','dentro del ojo?');
+ s+=`<circle cx="${ex}" cy="${ey}" r="${R}" fill="#fff" stroke="#fff" stroke-width="6"/>`;
+ s+=`<path d="M${ex+R*Math.cos(-0.9)},${ey+R*Math.sin(-0.9)} A${R} ${R} 0 0 1 ${ex+R*Math.cos(0.9)},${ey+R*Math.sin(0.9)}" fill="none" stroke="#e5484d" stroke-width="16" stroke-linecap="round"/>`;
+ s+=`<ellipse cx="${lensx}" cy="${ey}" rx="${rxl}" ry="112" fill="${mix(Y,'#c9a227',m)}" stroke="#fff" stroke-width="4"/>`;
+ // objeto
+ s+=`<rect x="70" y="${ey-60}" width="90" height="120" rx="10" fill="#fff"/>`+txt(115,ey+22,'Aa',56,BLUE,{anchor:'middle'});
+ const y1=ey-105,y2=ey+105;
+ const ray=(y0)=>{const x0=160,xl=lensx; let r=`<line x1="${x0+10}" y1="${ey+(y0-ey)*0.18}" x2="${xl}" y2="${y0}" stroke="${Y}" stroke-width="5" opacity=".9"/>`;
+  const ret=850; const k=(ret-xl)/(fx-xl); const yr=y0+(ey-y0)*k;
+  r+=`<line x1="${xl}" y1="${y0}" x2="${ret}" y2="${yr}" stroke="${Y}" stroke-width="5"/>`;
+  if(fx>ret+2) r+=`<line x1="${ret}" y1="${yr}" x2="${fx}" y2="${ey}" stroke="${Y}" stroke-width="4" stroke-dasharray="10 10" opacity=".6"/>`; return r};
+ s+=ray(y1)+ray(y2);
+ s+=`<g opacity="${out(seg(ts,.6,1.1))}">`+txt(600,ey-175,'cristalino',36,BLUE,{anchor:'middle'})+`<line x1="520" y1="${ey-155}" x2="${lensx+8}" y2="${ey-90}" stroke="${BLUE}" stroke-width="4"/>`+txt(ex+R-6,ey-R-18,'retina',34,'#e5484d',{anchor:'middle'})+`</g>`;
+ const okA=1-m, badA=m;
+ s+=`<g opacity="${okA}"><circle cx="880" cy="1240" r="48" fill="#2fb36b"/><path d="M858,1240 l16,18 l30,-34" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>`+txt(790,1262,'nítido',40,'#fff',{anchor:'end'})+`</g>`;
+ s+=`<g opacity="${badA}"><circle cx="880" cy="1240" r="48" fill="#e5484d"/><path d="M860,1220 l40,40 M900,1220 l-40,40" stroke="#fff" stroke-width="10" stroke-linecap="round"/>`+txt(790,1262,'borroso',40,'#fff',{anchor:'end'})+`</g>`;
+ const c1=seg(ts,.3,.8)*(1-seg(ts,3.1,3.5)), c2=seg(ts,4.4,4.9);
+ s+=`<g opacity="${c1}">`+caption(ts,0,['A los 20, el cristalino es','flexible y enfoca en la retina'],1450)+`</g>`;
+ s+=`<g opacity="${c2}">`+caption(ts,0,['Con los años pierde elasticidad','y cuesta enfocar de cerca'],1450)+`</g>`;
+ return s}
+// ESCENA 3
+function sc3(ts){const x0=120,x1=900,ax=a=>x0+(a-10)/60*(x1-x0);
+ let s=title(ts,'¿Cuándo aparece?');
+ const by=1010;
+ s+=`<rect x="${x0}" y="${by-14}" width="${x1-x0}" height="28" rx="14" fill="rgba(255,255,255,.25)"/>`;
+ const p=ease(seg(ts,.7,3.4)); const age=lerp(20,65,p);
+ s+=`<rect x="${ax(40)}" y="${by-110}" width="${ax(45)-ax(40)}" height="220" rx="14" fill="${Y}" opacity="${0.35+0.3*Math.sin(ts*5)*(age>38&&age<48?1:0)+ (age>=45?0.25:0)}"/>`;
+ s+=`<rect x="${x0}" y="${by-14}" width="${ax(age)-x0}" height="28" rx="14" fill="${Y}"/>`;
+ [[20,'20'],[42.5,'40-45'],[65,'65']].forEach(([a,l])=>{s+=`<circle cx="${ax(a)}" cy="${by}" r="9" fill="#fff"/>`+txt(ax(a),by+90,l,40,'#fff',{anchor:'middle',w:700})});
+ // cabeza que avanza
+ const hx=ax(age),hy=by-205; const g=seg(age,28,65);
+ s+=`<g transform="translate(${hx},${hy}) scale(.55) translate(${-hx*0},0)">`+'</g>';
+ s+=`<g transform="translate(${hx-hx*.85},${hy-hy*.85}) scale(.85)">`+person(hx,hy,{grey:g,smile:.5,head:true})+`</g>`;
+ s+=`<g opacity="${out(seg(ts,1.8,2.3))}">`+txt(ax(42.5),by+150,'primeros síntomas',34,Y,{anchor:'middle',op:1})+`</g>`;
+ s+=`<g opacity="${out(seg(ts,4.2,4.7))}">`+txt(ax(65)+60,by+205,'se estabiliza',34,'#cfe0ff',{anchor:'end',w:600})+`</g>`;
+ s+=caption(ts,3.9,['No es una enfermedad: es un','cambio natural del ojo'],1450);
+ return s}
+// ESCENA 4
+function sc4(ts){const cx=540,cy=900;const gl=lerp(-420,0,out(seg(ts,.5,1.3)));const b=7*(1-ease(seg(ts,1.2,2.1)));
+ let s=title(ts,'¿Y la solución?');
+ const hx=cx+215,hy=cy+260;
+ s+=person(cx,cy,{glasses:gl,smile:.2+.8*seg(ts,1.3,2),rx:hx,ry:hy});
+ s+=ticket(hx,hy-10,b,-3);
+ const a=back(seg(ts,2.2,2.8));
+ s+=`<g transform="translate(${cx+330},${cy-110}) scale(${a})"><circle r="70" fill="${Y}"/><path d="M-30,2 l22,26 l42,-52" fill="none" stroke="${BLUE}" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+ s+=caption(ts,2.5,['Se corrige con gafas','o con lentes de contacto'],1450);
+ return s}
+// ESCENA 5
+function sc5(ts){const cx=290,cy=1240;const wave=Math.sin(ts*7)*40;
+ let s='';
+ const a=out(seg(ts,.2,.8));
+ s+=`<g opacity="${a}"><rect x="70" y="300" width="850" height="620" rx="44" fill="${Y}"/>`+txt(120,410,['Antes de comprar unas','gafas de lectura:'],56,BLUE,{w:700})
+  +txt(120,590,['revisión visual','con tu óptico-','optometrista'],78,BLUE,{w:800,lh:1.1})+`</g>`;
+ s+=person(cx,cy,{glasses:0,smile:1,rx:cx+170+wave*0.3,ry:cy+120-Math.abs(wave)*2.6});
+ s+=`<g opacity="${out(seg(ts,5.0,5.6))}">`+txt(790,1250,'@cooaragon',46,'#fff',{anchor:'middle'})+txt(790,1315,'Colegio de Ópticos-',32,'#cfe0ff',{anchor:'middle',w:600})+txt(790,1357,'Optometristas de Aragón',32,'#cfe0ff',{anchor:'middle',w:600})+`</g>`;
+ return s}
+const D0=[5,5,5,4.5,5],S=[sc1,sc2,sc3,sc4,sc5];
+function render(t){window.__t=t;const D=(window.CFG&&CFG.durs)||D0;
+ let acc=0,idx=0;for(;idx<D.length-1&&t>=acc+D[idx];idx++)acc+=D[idx];
+ const ts=t-acc;
+ const dx=30*Math.sin(t*.5),dy=20*Math.cos(t*.4);
+ let h=DEFS+`<defs><filter id="bl"><feGaussianBlur stdDeviation="${(window.__b||0)}"/></filter></defs><rect width="1080" height="1920" fill="${BLUE}"/>`+
+ `<circle cx="${150+dx}" cy="${260+dy}" r="450" fill="rgba(255,255,255,.07)"/><circle cx="${930-dx}" cy="${1350-dy}" r="360" fill="rgba(255,210,63,.10)"/>`;
+ window.__b=0;
+ const body=S[idx](ts);
+ const m=body.match(/filter="url\(#bl\)"/)?1:0;
+ h+=`<g opacity="${sceneAlpha(ts,D[idx])}">${body}</g>`;
+ document.getElementById('s').innerHTML=h;return idx}
+</script></body></html>

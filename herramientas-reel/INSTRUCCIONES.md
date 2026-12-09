@@ -11,14 +11,15 @@ Archivos de ejemplo (reel de la presbicia, 22 dic): `ejemplo_presbicia_anim.html
 - Una frase corta por escena (máx. ~12 palabras), en español, tono cercano. Esa frase es el SUBTÍTULO de la escena: se muestra con la función `caption(...)` del ejemplo, en un recuadro legible y dentro de la zona segura.
 - Los subtítulos aparecen en TODOS los reels. Datos de salud verificados con búsqueda web.
 
-## Muñeco distinto cada día
-- `person(cx,cy,o)` dibuja a la mujer del ejemplo. Cada día crea un personaje DIFERENTE cambiando en `person()` los colores de piel, pelo (color y largo), jersey/ropa, gafas y accesorios (barba, gorra, etc.), manteniendo el estilo plano y realista, sin parecerse a personas reales ni a personajes conocidos, y sin atuendo de optometrista.
-- Con voz: la boca se mueve con `CFG.mouth` (apertura 0-1 cada 40 ms, calculada por `ejemplo_audio.py` en `cfg.json`).
+## Presentador: avatar de Alex (regla fija)
+- Siempre que el reel muestre a una persona explicando, usa EXCLUSIVAMENTE el avatar `herramientas-reel/avatar-presentador.png` (dibujo de un óptico-optometrista con bata blanca, gafas y barba; PNG con fondo transparente). No dibujes ni inventes otro personaje: ya no se usa `person()` ni un muñeco distinto cada día.
+- Inclúyelo en el HTML como `<img>` (cópialo junto a `anim.html`) y colócalo en la zona segura, sin tapar los subtítulos. Si una escena no necesita persona (capturas, datos, texto), no hace falta mostrarlo.
+- Con voz: simula el habla con un ligero movimiento (rebote vertical/escala suave) guiado por `CFG.mouth` (apertura 0-1 cada 40 ms, calculada por `ejemplo_audio.py` en `cfg.json`); no deformes ni redibujes la cara.
 
 ## Pasos
 1. Copia el guion del día de `guiones_finales.md` a un `guion.txt` (5 líneas, una por escena; los subtítulos son esas líneas tal cual).
 2. `python3 -I ejemplo_audio.py <carpeta_del_dia>/voz.mp3 trabajo guion.txt` -> `trabajo/cfg.json` (duraciones por escena y boca), `trabajo/music.wav` y `trabajo/mezcla.sh`.
-3. Copia `ejemplo_presbicia_anim.html` como `anim.html`; reescribe escenas (`sc1..sc5`), subtítulos (`caption`), `D0` y `person()` (muñeco distinto al de los otros días).
+3. Copia `ejemplo_presbicia_anim.html` como `anim.html`; reescribe escenas (`sc1..sc5`), subtítulos (`caption`), `D0` y la colocación del avatar (`avatar-presentador.png`).
 4. Renderiza con `ejemplo_render.py` usando `window.CFG = cfg.json` (durs + mouth): Playwright Python, `chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])`, viewport 1080x1920, JPEG por fotograma; `ffmpeg -framerate 25 -i frames/f%04d.jpg -c:v libx264 -preset veryfast -crf 20 -pix_fmt yuv420p -an reel_mudo.mp4`.
 5. Ejecuta `bash trabajo/mezcla.sh` (desde la carpeta de reel_mudo.mp4) para obtener `reel.mp4` con voz + música.
 6. Revisa 4-5 fotogramas y que el audio dure lo mismo que el vídeo; sube `reel.mp4` a la carpeta del día y haz push (si lo rechaza: `git fetch --depth=50 origin main`, `git rebase origin/main`, reintenta).

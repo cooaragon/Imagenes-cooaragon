@@ -9,10 +9,10 @@ Cada línea = una escena = un subtítulo. El audio de cada reel está en su carp
 5. Feliz Navidad, de parte del Colegio de Ópticos-Optometristas de Aragón.
 
 ## 28 dic · Inocentes y mitos
-1. Día de los Inocentes: ¿te sabes estos mitos sobre la vista?
-2. Leer con poca luz no da miopía: pero sí cansa el sistema visual.
-3. Sentarse cerca de la tele no te deja ciego, pero puede avisar de que no ves bien.
-4. Los complementos alimenticios no sustituyen las gafas que necesites.
+1. Cinco verdades sobre tu vista: ¿Cuántas te sabes?
+2. Las lentillas de colores son un producto sanitario: necesitan adaptación.
+3. Los ejercicios visuales no corrigen la miopía.
+4. Ver bien no es lo mismo que tener ojos sanos: el glaucoma no da síntomas al principio.
 5. Ante la duda, revisión visual con tu óptico-optometrista.
 
 ## 30 dic · Nochevieja segura
